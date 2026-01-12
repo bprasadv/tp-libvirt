@@ -612,7 +612,7 @@ def set_boot_dev_or_boot_order(vmxml, **kwargs):
     boot_order = kwargs.get("boot_order", "1")
     target_dev = kwargs.get("target_dev", "vdb")
     two_same_boot_dev = kwargs.get("two_same_boot_dev", False)
-    boot_loadparm = kwargs.get("loadparm", None)
+    boot_loadparam = kwargs.get("loadparam", None)
     if boot_ref == "dev":
         boot_list = []
         boot_list.append(boot_dev)
@@ -621,9 +621,9 @@ def set_boot_dev_or_boot_order(vmxml, **kwargs):
             boot_list.append(boot_dev)
         vmxml.set_os_attrs(**{"boots": boot_list})
     elif boot_ref == "order":
-        if boot_loadparm:
+        if boot_loadparam:
             vmxml.set_boot_attrs_by_target_dev(target_dev, order=boot_order,
-                                               loadparm=boot_loadparm)
+                                               loadparam=boot_loadparam)
         else:
             vmxml.set_boot_order_by_target_dev(target_dev, order=boot_order)
 
@@ -665,7 +665,7 @@ def run(test, params, env):
     vol_name = params.get("vol_name")
     brick_path = os.path.join(test.virtdir, "gluster-pool")
     boot_type = params.get("boot_type", "seabios")
-    boot_loadparm = params.get("boot_loadparm", None)
+    boot_loadparam = params.get("boot_loadparam", None)
     libvirt_version.is_libvirt_feature_supported(params)
 
     # Prepare result checkpoint list
@@ -695,7 +695,7 @@ def run(test, params, env):
                            "boot_dev": boot_dev,
                            "boot_order": boot_order,
                            "target_dev": target_dev,
-                           "loadparm": boot_loadparm}
+                           "loadparam": boot_loadparam}
             if "yes" == params.get("two_same_boot_dev", "no"):
                 boot_kwargs.update({"two_same_boot_dev": True})
             set_boot_dev_or_boot_order(vmxml, **boot_kwargs)

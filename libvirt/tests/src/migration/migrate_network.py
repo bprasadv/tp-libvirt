@@ -188,7 +188,7 @@ def run(test, params, env):
     remote_virsh_dargs = {'remote_ip': server_ip, 'remote_user': server_user,
                           'remote_pwd': server_pwd, 'unprivileged_user': None,
                           'ssh_remote_auth': True}
-    cmd_parms = {'server_ip': server_ip, 'server_user': server_user,
+    cmd_params = {'server_ip': server_ip, 'server_user': server_user,
                  'server_pwd': server_pwd}
 
     virsh_session_remote = None

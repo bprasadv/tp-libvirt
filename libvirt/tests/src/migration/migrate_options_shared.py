@@ -179,7 +179,7 @@ def run(test, params, env):
             os.remove(log_file)
         cmd = "rm -f %s" % log_file
         logging.debug("Delete remote libvirt log file '%s'", log_file)
-        remote.run_remote_cmd(cmd, cmd_parms, runner_on_target)
+        remote.run_remote_cmd(cmd, cmd_params, runner_on_target)
 
     def control_migrate_speed(to_speed=1, opts=""):
         """
@@ -421,7 +421,7 @@ def run(test, params, env):
         vm_ref = '{}{}'.format(vm_name, option)
         src_jobinfo = virsh.domjobinfo(vm_ref, **virsh_args)
         cmd = "virsh domjobinfo {} {}".format(vm_name, option)
-        dest_jobinfo = remote.run_remote_cmd(cmd, cmd_parms, runner_on_target)
+        dest_jobinfo = remote.run_remote_cmd(cmd, cmd_params, runner_on_target)
 
         if not is_mig_compelete:
             search_jobinfo_output(src_jobinfo.stdout, expect_dict["src_notdone"])
@@ -490,7 +490,7 @@ def run(test, params, env):
         def check_dest_stats(vm_name):
             """domstats in target"""
             cmd = "virsh domstats {}".format(vm_name)
-            dest_stats = remote.run_remote_cmd(cmd, cmd_parms, runner_on_target)
+            dest_stats = remote.run_remote_cmd(cmd, cmd_params, runner_on_target)
             logging.debug("domstats in destination: {}".format(dest_stats))
 
         def _check_dest_state(expected_remote_state):
@@ -501,7 +501,7 @@ def run(test, params, env):
             :return: True if expected domstate is not found
             """
             cmd = "virsh domstate {}".format(vm_name)
-            remote_vm_state = remote.run_remote_cmd(cmd, cmd_parms,
+            remote_vm_state = remote.run_remote_cmd(cmd, cmd_params,
                                                     runner_on_target,
                                                     ignore_status=False)
             if (len(remote_vm_state.stdout.split()) and
@@ -598,7 +598,7 @@ def run(test, params, env):
             set_migratepostcopy()
 
         cmd = "netstat -tunap|grep %s |grep ESTABLISHED | wc -l" % port
-        result = remote.run_remote_cmd(cmd, cmd_parms, runner_on_target,
+        result = remote.run_remote_cmd(cmd, cmd_params, runner_on_target,
                                        ignore_status=False)
 
         if exp_num != int(result.stdout.strip()):
@@ -676,7 +676,7 @@ def run(test, params, env):
 
                 ret = remote_virsh_session.restore(savefile, debug=True)
                 remote.run_remote_cmd('rm -f %s' % savefile,
-                                      cmd_parms, runner_on_target)
+                                      cmd_params, runner_on_target)
                 libvirt.check_exit_status(ret)
                 if not libvirt.check_vm_state(vm_name, state="running",
                                               uri=dest_uri):
@@ -1063,7 +1063,7 @@ def run(test, params, env):
     remote_virsh_dargs = {'remote_ip': server_ip, 'remote_user': server_user,
                           'remote_pwd': server_pwd, 'unprivileged_user': None,
                           'ssh_remote_auth': True}
-    cmd_parms = {'server_ip': server_ip, 'server_user': server_user,
+    cmd_params = {'server_ip': server_ip, 'server_user': server_user,
                  'server_pwd': server_pwd}
     hpt_resize = params.get("hpt_resize", None)
     htm_state = params.get("htm_state", None)
@@ -1461,7 +1461,7 @@ def run(test, params, env):
 
             # Prepare to wait for message on remote host from the channel
             cmd_result = remote.run_remote_cmd(cmd_run_in_remote_host % host_source,
-                                               cmd_parms,
+                                               cmd_params,
                                                runner_on_target)
 
             # Send message from remote guest to the channel file
@@ -1471,17 +1471,17 @@ def run(test, params, env):
             vm_ip = vm.get_address(session=remote_session, timeout=480)
             remote_session.close()
             vm_pwd = params.get("password")
-            cmd_parms.update({'vm_ip': vm_ip, 'vm_pwd': vm_pwd})
-            remote_vm_obj = remote.VMManager(cmd_parms)
+            cmd_params.update({'vm_ip': vm_ip, 'vm_pwd': vm_pwd})
+            remote_vm_obj = remote.VMManager(cmd_params)
             remote_vm_obj.setup_ssh_auth()
             cmd_result = remote_vm_obj.run_command(cmd_run_in_remote_guest_1)
             remote_vm_obj.run_command(cmd_run_in_remote_guest % cmd_result.stdout_text.strip())
             logging.debug("Sending message is done")
 
             # Check message on remote host from the channel
-            remote.run_remote_cmd(cmd_run_in_remote_host_1, cmd_parms, runner_on_target)
+            remote.run_remote_cmd(cmd_run_in_remote_host_1, cmd_params, runner_on_target)
             logging.debug("Receiving message is done")
-            remote.run_remote_cmd(cmd_run_in_remote_host_2, cmd_parms, runner_on_target)
+            remote.run_remote_cmd(cmd_run_in_remote_host_2, cmd_params, runner_on_target)
 
         if check_complete_job:
             opts = " --completed"
@@ -1522,11 +1522,11 @@ def run(test, params, env):
         if grep_str_not_in_local_log:
             libvirt.check_logfile(grep_str_not_in_local_log, log_file, False)
         if grep_str_remote_log:
-            libvirt.check_logfile(grep_str_remote_log, log_file, True, cmd_parms,
+            libvirt.check_logfile(grep_str_remote_log, log_file, True, cmd_params,
                                   runner_on_target)
         if grep_str_not_in_remote_log:
             libvirt.check_logfile(grep_str_not_in_remote_log, log_file, False,
-                                  cmd_parms, runner_on_target)
+                                  cmd_params, runner_on_target)
 
         if check_event_output:
             if check_log_interval:
@@ -1692,7 +1692,7 @@ def run(test, params, env):
                                               vm_name + '*')
                 cmd = "rm -f %s" % dest_pid_files
                 logging.debug("Delete remote pid files '%s'", dest_pid_files)
-                remote.run_remote_cmd(cmd, cmd_parms, runner_on_target)
+                remote.run_remote_cmd(cmd, cmd_params, runner_on_target)
 
             if extra.count("--tls") and not disable_verify_peer:
                 logging.debug("Recover the qemu configuration")

@@ -439,11 +439,10 @@ class MigrationBase(object):
                                                    password=server_pwd)
 
         if check_str_remote_log:
-            for check_log in check_str_remote_log:
                 libvirt.check_logfile(check_log,
                                       log_file,
                                       str_in_log=remote_str_in_log,
-                                      cmd_parms=self.params,
+                                      cmd_params=self.params,
                                       runner_on_target=runner_on_target)
         if check_no_str_remote_log:
             remote_str_in_log = False
@@ -451,7 +450,7 @@ class MigrationBase(object):
                 libvirt.check_logfile(check_log,
                                       log_file,
                                       str_in_log=remote_str_in_log,
-                                      cmd_parms=self.params,
+                                      cmd_params=self.params,
                                       runner_on_target=runner_on_target)
 
     def remote_add_or_remove_port(self, port, add=True):

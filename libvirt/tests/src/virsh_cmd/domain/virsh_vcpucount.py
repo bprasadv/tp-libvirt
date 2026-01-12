@@ -73,7 +73,7 @@ def chk_output_running(output, expect_out, options, test):
 
     :param output: the output of vcpucount command
     :param expect_out: the list of expected result
-    :parma options: the vcpucount command options string
+    :param options: the vcpucount command options string
     """
     if options == "":
         out = output.split('\n')

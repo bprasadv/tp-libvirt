@@ -281,7 +281,7 @@ def run(test, params, env):
         params.update({'default_pagesize': default_pagesize})
         utils_memory.set_num_huge_pages(int(allocate_huge_pages)/default_pagesize)
         if kernel_params_add:
-            test.log.info("TEST_SETUP: Add kernel parmater")
+            test.log.info("TEST_SETUP: Add kernel parameter")
             utils_test.update_boot_option(
                 vm, args_added=kernel_params_add, guest_arch_name=vm_arch_name)
 
